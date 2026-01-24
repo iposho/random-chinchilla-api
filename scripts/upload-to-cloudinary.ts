@@ -2,10 +2,14 @@ import { v2 as cloudinary } from 'cloudinary';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { config as dotenvConfig } from 'dotenv';
 
 // Настройка путей для ES модулей
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Загрузка переменных окружения из .env.local
+dotenvConfig({ path: path.join(__dirname, '..', '.env.local') });
 
 // Конфигурация Cloudinary из переменных окружения
 cloudinary.config({

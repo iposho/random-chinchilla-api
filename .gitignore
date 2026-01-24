@@ -36,3 +36,5 @@ next-env.d.ts
 # images (large files)
 /images/
 /images-webp/
+
+.history/
