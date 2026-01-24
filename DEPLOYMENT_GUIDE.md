@@ -1,6 +1,6 @@
 # 🚀 Руководство по деплою
 
-Это руководство поможет вам завершить настройку и задеплоить Chinchilla Wiki API на Vercel.
+Это руководство поможет вам завершить настройку и задеплоить Random Chinchilla API на Vercel.
 
 ## ✅ Что уже готово
 
@@ -69,13 +69,13 @@ npm run dev
 
 1. **Создайте репозиторий на GitHub:**
    - Перейдите на https://github.com/new
-   - Назовите репозиторий (например, `chinchilla-wiki-api`)
+   - Назовите репозиторий (например, `random-chinchilla-api`)
    - **НЕ** добавляйте README, .gitignore или лицензию (они уже есть)
 
 2. **Push кода на GitHub:**
 
    ```bash
-   git remote add origin https://github.com/ваш-username/chinchilla-wiki-api.git
+   git remote add origin https://github.com/ваш-username/random-chinchilla-api.git
    git branch -M main
    git push -u origin main
    ```
@@ -88,7 +88,7 @@ npm run dev
 
 2. **Импортируйте проект:**
    - Нажмите "Add New" → "Project"
-   - Выберите ваш GitHub репозиторий `chinchilla-wiki-api`
+   - Выберите ваш GitHub репозиторий `random-chinchilla-api`
    - Vercel автоматически определит Next.js
 
 3. **Настройте Environment Variables:**

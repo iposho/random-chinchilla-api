@@ -58,7 +58,7 @@ cp .env.local.example .env.local
 npm run upload
 
 # 3. Push на GitHub
-git remote add origin https://github.com/YOUR_USERNAME/chinchilla-wiki-api.git
+git remote add origin https://github.com/YOUR_USERNAME/random-chinchilla-api.git
 git push -u origin main
 ```
 

@@ -50,7 +50,7 @@ npm run upload
 
 ```bash
 # Создайте репозиторий на github.com
-git remote add origin https://github.com/ваш-username/chinchilla-wiki-api.git
+git remote add origin https://github.com/ваш-username/random-chinchilla-api.git
 git push -u origin main
 
 # Импортируйте на vercel.com
@@ -71,7 +71,7 @@ npm run dev
 ## 📁 Структура проекта
 
 ```
-chinchilla-wiki-parser/
+random-chinchilla-api/
 ├── app/                  # Next.js App Router
 │   ├── api/             # API endpoints
 │   ├── page.tsx         # Главная страница

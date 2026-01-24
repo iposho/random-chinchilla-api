@@ -1,4 +1,4 @@
-# 🐭 Chinchilla Wiki API
+# 🐭 Random Chinchilla API
 
 API для получения случайных изображений шиншилл из Wikimedia Commons. Построен на Next.js 15 с TypeScript, хостится на Vercel, изображения хранятся в Cloudinary.
 
@@ -101,7 +101,7 @@ npm run upload
 ## 📁 Структура проекта
 
 ```
-chinchilla-wiki-parser/
+random-chinchilla-api/
 ├── app/
 │   ├── api/
 │   │   └── random/           # API endpoints
@@ -134,10 +134,10 @@ git commit -m "Initial commit"
 
 2. **Push на GitHub:**
 
-```bash
-git remote add origin https://github.com/yourusername/chinchilla-wiki-api.git
-git push -u origin main
-```
+   ```bash
+   git remote add origin https://github.com/yourusername/random-chinchilla-api.git
+   git push -u origin main
+   ```
 
 3. **Подключите к Vercel:**
 

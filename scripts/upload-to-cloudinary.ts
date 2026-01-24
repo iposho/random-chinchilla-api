@@ -16,7 +16,7 @@ cloudinary.config({
 
 const IMAGES_DIR = path.join(__dirname, '..', 'images-webp');
 const METADATA_FILE = path.join(__dirname, '..', 'public', 'metadata.json');
-const CLOUDINARY_FOLDER = 'chinchillas';
+const CLOUDINARY_FOLDER = 'random-chinchilla-api';
 
 interface ChinchillaMetadata {
   basename: string;

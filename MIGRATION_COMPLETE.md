@@ -2,7 +2,7 @@
 
 ## 🎉 Поздравляю! Ваше приложение успешно мигрировано на Next.js
 
-Приложение **Chinchilla Wiki Parser** полностью переписано на современный стек и готово к деплою на Vercel.
+Приложение **Random Chinchilla API** полностью переписано на современный стек и готово к деплою на Vercel.
 
 ## ✅ Что было выполнено
 
@@ -65,7 +65,7 @@
 ## 📊 Структура проекта
 
 ```
-chinchilla-wiki-parser/
+random-chinchilla-api/
 ├── app/
 │   ├── api/
 │   │   └── random/
@@ -141,7 +141,7 @@ npm run upload
 #### 3️⃣ Деплой на Vercel (5 минут)
 ```bash
 # Создайте репозиторий на github.com
-git remote add origin https://github.com/username/chinchilla-wiki-api.git
+git remote add origin https://github.com/username/random-chinchilla-api.git
 git push -u origin main
 
 # Затем на vercel.com:

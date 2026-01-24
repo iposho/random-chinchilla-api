@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Chinchilla Wiki API",
+  title: "Random Chinchilla API",
   description: "API for random chinchilla images from Wikimedia Commons",
 };
 
