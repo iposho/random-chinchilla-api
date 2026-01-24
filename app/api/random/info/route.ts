@@ -22,8 +22,10 @@ export async function GET() {
       basename: chinchilla.basename,
       author: chinchilla.author,
       mediawikiUrl: chinchilla.mediawikiUrl,
+      pixabayUrl: chinchilla.pixabayUrl,
       webpFile: chinchilla.webpFile,
       cloudinaryUrl: chinchilla.cloudinaryUrl,
+      source: chinchilla.source,
     };
 
     return NextResponse.json(response, {

@@ -34,7 +34,9 @@ export async function GET() {
       image: imageUrl,
       author: chinchilla.author,
       mediawikiUrl: chinchilla.mediawikiUrl,
+      pixabayUrl: chinchilla.pixabayUrl,
       basename: chinchilla.basename,
+      source: chinchilla.source,
     };
 
     return NextResponse.json(response, {

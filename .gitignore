@@ -36,5 +36,7 @@ next-env.d.ts
 # images (large files)
 /images/
 /images-webp/
+/pixabay/
+/pixabay-webp/
 
 .history/

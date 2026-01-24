@@ -7,13 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "upload": "tsx scripts/upload-to-cloudinary.ts"
+    "upload": "tsx scripts/upload-to-cloudinary.ts",
+    "parse-pixabay": "node scripts/parse-pixabay.js",
+    "process-pixabay": "tsx scripts/process-pixabay.ts"
   },
   "dependencies": {
     "cloudinary": "^2.5.1",
     "next": "^15.1.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
