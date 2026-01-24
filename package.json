@@ -9,7 +9,8 @@
     "lint": "next lint",
     "upload": "tsx scripts/upload-to-cloudinary.ts",
     "parse-pixabay": "node scripts/parse-pixabay.js",
-    "process-pixabay": "tsx scripts/process-pixabay.ts"
+    "process-pixabay": "tsx scripts/process-pixabay.ts",
+    "process-logo": "tsx scripts/process-logo.ts"
   },
   "dependencies": {
     "cloudinary": "^2.5.1",

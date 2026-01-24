@@ -3,7 +3,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Random Chinchilla API",
-  description: "API for random chinchilla images from Wikimedia Commons",
+  description: "API for random chinchilla images from Wikimedia Commons and Pixabay",
+  authors: [{ name: "Pavel Kuzyakin", url: "https://kuzyak.in" }],
+  icons: {
+    icon: '/logo.png',
+    apple: '/logo.png',
+  },
 };
 
 export default function RootLayout({

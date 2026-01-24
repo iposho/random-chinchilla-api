@@ -56,11 +56,21 @@ export default function Home() {
       <div className="container mx-auto px-4 py-12 max-w-5xl">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            🐭 Random Chinchilla API
-          </h1>
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <Image
+              src="/logo.png"
+              alt="Chinchilla Logo"
+              width={64}
+              height={64}
+              className="dark:invert"
+              priority
+            />
+            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              Random Chinchilla API
+            </h1>
+          </div>
           <p className="text-xl text-gray-600 dark:text-gray-300">
-            Random chinchilla images from Wikimedia Commons
+            Random chinchilla images from Wikimedia Commons and Pixabay
           </p>
         </div>
 
@@ -222,6 +232,25 @@ export default function Home() {
               className="text-blue-600 dark:text-blue-400 hover:underline"
             >
               Wikimedia Commons
+            </a>
+            {' '}and{' '}
+            <a
+              href="https://pixabay.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Pixabay
+            </a>
+          </p>
+          <p className="mt-4 text-gray-400 dark:text-gray-500">
+            © {new Date().getFullYear()} <a
+              href="https://kuzyak.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+            >
+              Pavel Kuzyakin
             </a>
           </p>
         </div>

@@ -186,4 +186,4 @@ Contributions are welcome! Feel free to open issues or submit pull requests.
 
 ---
 
-Made with ❤️ using Next.js and Cloudinary
+Made with ❤️ by [Pavel Kuzyakin](https://kuzyak.in) using Next.js and Cloudinary
