@@ -1,4 +1,6 @@
-# 🐭 Random Chinchilla API
+<div align="center">
+  <img src="public/readme-header.png" alt="Random Chinchilla API" />
+</div>
 
 API for fetching random chinchilla images from Wikimedia Commons and Pixabay. Built with Next.js 15 and TypeScript, hosted on Vercel, images stored in Cloudinary.
 

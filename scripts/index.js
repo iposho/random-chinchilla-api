@@ -2,8 +2,6 @@
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
-const { Readable } = require('stream');
-const { finished } = require('stream/promises');
 const https = require('https');
 const http = require('http');
 
@@ -297,7 +295,7 @@ function convertThumbUrlToDirectUrl(thumbUrl) {
         }
         
         return thumbUrl;
-    } catch (error) {
+    } catch {
         return thumbUrl;
     }
 }
@@ -430,7 +428,7 @@ async function main() {
             // Проверяем на признаки домашних животных через метаданные
             // Ищем ключевые слова в описании или названии файла
             const titleLower = member.title.toLowerCase();
-            const isLikelyPet = titleLower.includes('pet') || 
+            const _isLikelyPet = titleLower.includes('pet') || 
                                titleLower.includes('domestic') || 
                                titleLower.includes('cage') ||
                                titleLower.includes('home') ||
@@ -441,7 +439,7 @@ async function main() {
             
             // Если хотим только домашних, пропускаем файлы без признаков
             // Можно раскомментировать следующую строку для строгой фильтрации:
-            // if (!isLikelyPet) continue;
+            // if (!_isLikelyPet) continue;
             // Используем прямой url (полный размер), если доступен
             // Если нет, преобразуем thumburl в прямой URL
             let url = imageInfo.url;
@@ -464,7 +462,7 @@ async function main() {
                     console.log(`  ⏭️  File already exists, skipping: ${filename}`);
                     alreadyExistsCount++;
                     continue;
-                } catch (error) {
+                } catch {
                     // Файл не существует, продолжаем скачивание
                 }
 

@@ -57,8 +57,8 @@ async function uploadImage(filePath: string, publicId: string): Promise<string> 
 
     console.log(`  ✅ Uploaded successfully`);
     return result.secure_url;
-  } catch (error: any) {
-    if (error.http_code === 409) {
+  } catch (error: unknown) {
+    if (error && typeof error === 'object' && 'http_code' in error && error.http_code === 409) {
       // File already exists, get its URL
       console.log(`  ⏭️  Already exists, fetching URL...`);
       const url = cloudinary.url(`${CLOUDINARY_FOLDER}/${publicId}`, {

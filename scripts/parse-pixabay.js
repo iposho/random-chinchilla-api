@@ -316,7 +316,7 @@ async function main() {
             }
         }
         console.log(`📋 Found ${existingFiles.size} existing files to skip\n`);
-    } catch (error) {
+    } catch {
         console.log(`📋 No existing files found\n`);
     }
 
@@ -441,7 +441,7 @@ async function main() {
             console.log(`[${i + 1}/${allImages.length}] ⏭️  Skipping ${filename} (already exists)`);
             skippedCount++;
             continue;
-        } catch (error) {
+        } catch {
             // File doesn't exist, continue downloading
         }
 
