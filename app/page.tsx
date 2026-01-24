@@ -62,7 +62,6 @@ export default function Home() {
               alt="Chinchilla Logo"
               width={64}
               height={64}
-              className="dark:invert"
               priority
             />
             <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">

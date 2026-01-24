@@ -39,26 +39,43 @@ async function processLogo() {
     // Перекрашиваем в белый цвет
     // Используем более точный метод: создаем маску из альфа-канала и применяем белый цвет
     const { data, info } = await trimmedImage
-      .ensureAlpha()
+      .ensureAlpha() // Убеждаемся, что есть альфа-канал
       .raw()
       .toBuffer({ resolveWithObject: true });
 
+    console.log(`📊 Channels: ${info.channels}`);
+    console.log(`📊 Has alpha: ${info.channels === 4 || info.channels === 2}\n`);
+
     // Создаем новое изображение с белыми пикселями там, где есть непрозрачные пиксели
-    const whiteData = Buffer.alloc(data.length);
-    for (let i = 0; i < data.length; i += info.channels) {
-      const alpha = data[i + 3] || 255; // Альфа-канал
-      if (alpha > 0) {
-        // Если пиксель непрозрачный, делаем его белым
-        whiteData[i] = 255;     // R
-        whiteData[i + 1] = 255; // G
-        whiteData[i + 2] = 255; // B
-        whiteData[i + 3] = alpha; // A (сохраняем альфа)
-      } else {
-        // Прозрачные пиксели остаются прозрачными
-        whiteData[i] = 0;
-        whiteData[i + 1] = 0;
-        whiteData[i + 2] = 0;
-        whiteData[i + 3] = 0;
+    const pixelCount = info.width * info.height;
+    const whiteData = Buffer.alloc(pixelCount * 4); // Всегда RGBA
+    
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        const srcIndex = (y * info.width + x) * info.channels;
+        const dstIndex = (y * info.width + x) * 4;
+        
+        // Получаем альфа-канал
+        let alpha = 255;
+        if (info.channels === 4) {
+          alpha = data[srcIndex + 3];
+        } else if (info.channels === 2) {
+          alpha = data[srcIndex + 1];
+        }
+        
+        if (alpha > 0) {
+          // Если пиксель непрозрачный, делаем его белым
+          whiteData[dstIndex] = 255;     // R
+          whiteData[dstIndex + 1] = 255; // G
+          whiteData[dstIndex + 2] = 255; // B
+          whiteData[dstIndex + 3] = alpha; // A (сохраняем альфа)
+        } else {
+          // Прозрачные пиксели остаются полностью прозрачными
+          whiteData[dstIndex] = 0;     // R
+          whiteData[dstIndex + 1] = 0; // G
+          whiteData[dstIndex + 2] = 0; // B
+          whiteData[dstIndex + 3] = 0; // A (полностью прозрачный)
+        }
       }
     }
 
@@ -67,16 +84,20 @@ async function processLogo() {
       raw: {
         width: info.width,
         height: info.height,
-        channels: 4
+        channels: 4 // RGBA
       }
     })
-      .png()
+      .png({ 
+        compressionLevel: 9,
+        adaptiveFiltering: true,
+        palette: false // Не использовать палитру, чтобы сохранить прозрачность
+      })
       .extend({
         top: 20,
         bottom: 20,
         left: 20,
         right: 20,
-        background: { r: 0, g: 0, b: 0, alpha: 0 } // Добавляем padding с прозрачным фоном
+        background: { r: 0, g: 0, b: 0, alpha: 0 } // Добавляем padding с полностью прозрачным фоном
       })
       .toFile(OUTPUT_PATH);
 
