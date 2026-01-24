@@ -197,6 +197,12 @@ Images from Pixabay are available under the [Pixabay License](https://pixabay.co
 
 Contributions are welcome! Feel free to open issues or submit pull requests.
 
+## 📋 TODO
+
+- [ ] Add changelog
+- [ ] Set up pre-commit hooks
+- [ ] Add development guidelines and instructions
+
 ---
 
 Made with ❤️ by [Pavel Kuzyakin](https://kuzyak.in) using Next.js and Cloudinary
