@@ -1,35 +1,35 @@
 # 🐭 Random Chinchilla API
 
-API для получения случайных изображений шиншилл из Wikimedia Commons. Построен на Next.js 15 с TypeScript, хостится на Vercel, изображения хранятся в Cloudinary.
+API for fetching random chinchilla images from Wikimedia Commons and Pixabay. Built with Next.js 15 and TypeScript, hosted on Vercel, images stored in Cloudinary.
 
-## ✨ Особенности
+## ✨ Features
 
-- 🎲 Случайные изображения домашних шиншилл
-- 📝 Метаданные с информацией об авторе и ссылкой на Wikimedia
-- ⚡ Serverless API на Next.js
-- 🖼️ Оптимизированные WebP изображения через Cloudinary
-- 📚 Интерактивная документация API
-- 🌐 Деплой на Vercel
+- 🎲 Random domestic chinchilla images
+- 📝 Metadata with author information and source links
+- ⚡ Serverless API on Next.js
+- 🖼️ Optimized WebP images via Cloudinary
+- 📚 Interactive API documentation
+- 🌐 Deployed on Vercel
 
-## 🚀 Быстрый старт
+## 🚀 Quick Start
 
-### Локальная разработка
+### Local Development
 
-1. **Установите зависимости:**
+1. **Install dependencies:**
 
 ```bash
 npm install
 ```
 
-2. **Создайте `.env.local` файл:**
+2. **Create `.env.local` file:**
 
 ```bash
 cp .env.local.example .env.local
 ```
 
-3. **Заполните переменные окружения в `.env.local`:**
+3. **Fill in environment variables in `.env.local`:**
 
-Зарегистрируйтесь на [cloudinary.com](https://cloudinary.com) и получите credentials:
+Register at [cloudinary.com](https://cloudinary.com) and get your credentials:
 
 ```env
 CLOUDINARY_CLOUD_NAME=your_cloud_name
@@ -37,32 +37,32 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-4. **Запустите dev сервер:**
+4. **Start dev server:**
 
 ```bash
 npm run dev
 ```
 
-Откройте [http://localhost:3000](http://localhost:3000) в браузере.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Загрузка изображений в Cloudinary
+### Uploading Images to Cloudinary
 
-После настройки Cloudinary credentials:
+After setting up Cloudinary credentials:
 
 ```bash
 npm run upload
 ```
 
-Этот скрипт:
-- Загрузит все WebP изображения из `images-webp/` в Cloudinary
-- Обновит `public/metadata.json` с Cloudinary URLs
-- Создаст чекпоинты каждые 5 загрузок
+This script will:
+- Upload all WebP images from `images-webp/` to Cloudinary
+- Update `public/metadata.json` with Cloudinary URLs
+- Create checkpoints every 5 uploads
 
 ## 📡 API Endpoints
 
 ### GET /api/random
 
-Возвращает случайное изображение шиншиллы с метаданными.
+Returns a random chinchilla image with metadata.
 
 **Response:**
 ```json
@@ -70,13 +70,15 @@ npm run upload
   "image": "https://res.cloudinary.com/.../chinchilla.webp",
   "author": "Wikipedia User",
   "mediawikiUrl": "https://commons.wikimedia.org/wiki/File:...",
-  "basename": "Chinchilla_1"
+  "pixabayUrl": "https://pixabay.com/photos/...",
+  "basename": "Chinchilla_1",
+  "source": "wikimedia"
 }
 ```
 
 ### GET /api/random/info
 
-Возвращает только метаданные без изображения.
+Returns metadata only (without the image data).
 
 **Response:**
 ```json
@@ -84,21 +86,23 @@ npm run upload
   "basename": "Chinchilla_1",
   "author": "Wikipedia User",
   "mediawikiUrl": "https://commons.wikimedia.org/wiki/File:...",
+  "pixabayUrl": "https://pixabay.com/photos/...",
   "webpFile": "File_Chinchilla_1_by_User.webp",
-  "cloudinaryUrl": "https://res.cloudinary.com/..."
+  "cloudinaryUrl": "https://res.cloudinary.com/...",
+  "source": "wikimedia"
 }
 ```
 
-## 🛠️ Технологический стек
+## 🛠️ Tech Stack
 
 - **Framework:** Next.js 15 (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS
 - **Image Storage:** Cloudinary
 - **Hosting:** Vercel
-- **Image Source:** Wikimedia Commons
+- **Image Sources:** Wikimedia Commons, Pixabay
 
-## 📁 Структура проекта
+## 📁 Project Structure
 
 ```
 random-chinchilla-api/
@@ -106,7 +110,7 @@ random-chinchilla-api/
 │   ├── api/
 │   │   └── random/           # API endpoints
 │   ├── layout.tsx            # Root layout
-│   ├── page.tsx              # Главная страница
+│   ├── page.tsx              # Main page
 │   └── globals.css           # Global styles
 ├── lib/
 │   ├── cloudinary.ts         # Cloudinary utilities
@@ -116,15 +120,17 @@ random-chinchilla-api/
 ├── scripts/
 │   ├── index.js              # Wiki parser (original)
 │   ├── convert-to-webp.js    # WebP converter (original)
-│   └── upload-to-cloudinary.ts # Cloudinary uploader
+│   ├── upload-to-cloudinary.ts # Cloudinary uploader
+│   ├── parse-pixabay.js      # Pixabay parser
+│   └── process-pixabay.ts    # Pixabay processor
 ├── public/
 │   └── metadata.json         # Image metadata
 └── images-webp/              # Local WebP images
 ```
 
-## 🚢 Деплой на Vercel
+## 🚢 Deploy to Vercel
 
-1. **Создайте Git репозиторий:**
+1. **Create Git repository:**
 
 ```bash
 git init
@@ -132,55 +138,60 @@ git add .
 git commit -m "Initial commit"
 ```
 
-2. **Push на GitHub:**
+2. **Push to GitHub:**
 
    ```bash
    git remote add origin https://github.com/yourusername/random-chinchilla-api.git
    git push -u origin main
    ```
 
-3. **Подключите к Vercel:**
+3. **Connect to Vercel:**
 
-- Зайдите на [vercel.com](https://vercel.com)
-- Импортируйте ваш GitHub репозиторий
-- Vercel автоматически определит Next.js проект
+- Go to [vercel.com](https://vercel.com)
+- Import your GitHub repository
+- Vercel will automatically detect Next.js project
 
-4. **Настройте Environment Variables в Vercel:**
+4. **Configure Environment Variables in Vercel:**
 
-В настройках проекта добавьте:
+In project settings, add:
 - `CLOUDINARY_CLOUD_NAME`
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-5. **Деплой:**
+5. **Deploy:**
 
-Vercel автоматически задеплоит ваш проект!
+Vercel will automatically deploy your project!
 
-## 🔧 Скрипты
+## 🔧 Scripts
 
-- `npm run dev` - Запуск dev сервера
-- `npm run build` - Сборка для продакшена
-- `npm start` - Запуск продакшен сервера
-- `npm run upload` - Загрузка изображений в Cloudinary
+- `npm run dev` - Start dev server
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npm run upload` - Upload images to Cloudinary
+- `npm run parse-pixabay` - Parse images from Pixabay
+- `npm run process-pixabay` - Convert and upload Pixabay images
 
-## 📝 Оригинальные скрипты
+## 📝 Original Scripts
 
-В директории `scripts/` сохранены оригинальные скрипты:
+The `scripts/` directory contains original scripts:
 
-- `index.js` - Парсер Wikimedia Commons для скачивания изображений
-- `convert-to-webp.js` - Конвертер изображений в WebP формат
+- `index.js` - Wikimedia Commons parser for downloading images
+- `convert-to-webp.js` - Image converter to WebP format
+- `parse-pixabay.js` - Pixabay API parser
 
-Используйте их для пополнения коллекции изображений.
+Use them to expand the image collection.
 
-## 📊 Статистика
+## 📊 Statistics
 
-Текущая коллекция: ~100 изображений домашних шиншилл из категории [Domestic_chinchilla](https://commons.wikimedia.org/wiki/Category:Domestic_chinchilla).
+Current collection: ~100+ images of domestic chinchillas from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Domestic_chinchilla) and [Pixabay](https://pixabay.com).
 
-## 📄 Лицензия
+## 📄 License
 
-Изображения из Wikimedia Commons распространяются под различными свободными лицензиями. Каждое изображение содержит ссылку на оригинал с информацией о лицензии и авторе.
+Images from Wikimedia Commons are distributed under various free licenses. Each image contains a link to the original with license and author information.
 
-## 🤝 Вклад
+Images from Pixabay are available under the [Pixabay License](https://pixabay.com/service/license/).
+
+## 🤝 Contributing
 
 Contributions are welcome! Feel free to open issues or submit pull requests.
 

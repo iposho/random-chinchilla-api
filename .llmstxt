@@ -1,0 +1,214 @@
+# Random Chinchilla API
+
+## Project Overview
+
+Random Chinchilla API is a Next.js 15 serverless API that serves random chinchilla images from Wikimedia Commons and Pixabay. The project provides a RESTful API endpoint that returns random chinchilla images with metadata including author information, source links, and optimized image URLs via Cloudinary.
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Image Storage**: Cloudinary (CDN)
+- **Image Processing**: Sharp
+- **Hosting**: Vercel
+- **Image Sources**: Wikimedia Commons, Pixabay
+
+## Project Structure
+
+```
+random-chinchilla-api/
+├── app/
+│   ├── api/
+│   │   └── random/
+│   │       ├── route.ts          # GET /api/random - Returns random image with metadata
+│   │       └── info/
+│   │           └── route.ts      # GET /api/random/info - Returns metadata only
+│   ├── layout.tsx                # Root layout with metadata
+│   ├── page.tsx                  # Interactive API documentation page
+│   └── globals.css               # Global Tailwind styles
+├── lib/
+│   ├── cloudinary.ts             # Cloudinary configuration and URL utilities
+│   └── metadata.ts               # Metadata loading and caching logic
+├── types/
+│   └── chinchilla.ts             # TypeScript interfaces for API responses
+├── scripts/
+│   ├── index.js                  # Wikimedia Commons parser (original)
+│   ├── convert-to-webp.js        # WebP converter (original)
+│   ├── upload-to-cloudinary.ts   # Uploads images to Cloudinary
+│   ├── parse-pixabay.js          # Pixabay API parser
+│   └── process-pixabay.ts        # Processes and uploads Pixabay images
+├── public/
+│   ├── metadata.json             # Wikimedia Commons image metadata
+│   ├── logo.png                  # Project logo
+│   └── chinchilla-icon.png       # Favicon
+└── pixabay/
+    └── metadata.json             # Pixabay image metadata (optional)
+```
+
+## API Endpoints
+
+### GET /api/random
+
+Returns a random chinchilla image with full metadata.
+
+**Response Format:**
+```typescript
+{
+  image: string;              // Cloudinary URL or local path
+  author: string;              // Image author name
+  mediawikiUrl?: string;       // Wikimedia Commons link
+  pixabayUrl?: string;         // Pixabay link
+  basename: string;            // Image identifier
+  source?: 'wikimedia' | 'pixabay';
+}
+```
+
+**Features:**
+- Returns Cloudinary URL if available, otherwise local path
+- Includes CORS headers for cross-origin requests
+- Dynamic route (no caching)
+- Error handling with appropriate status codes
+
+### GET /api/random/info
+
+Returns metadata only (without image URL).
+
+**Response Format:**
+```typescript
+{
+  basename: string;
+  author: string;
+  mediawikiUrl?: string;
+  pixabayUrl?: string;
+  webpFile: string | null;
+  cloudinaryUrl?: string;
+  source?: 'wikimedia' | 'pixabay';
+}
+```
+
+## Core Components
+
+### lib/metadata.ts
+
+- **loadMetadata()**: Loads and caches metadata from both Wikimedia and Pixabay sources
+- **getRandomChinchilla()**: Returns a random chinchilla entry with WebP file
+- **clearMetadataCache()**: Clears the metadata cache (useful for development)
+- **getMetadataStats()**: Returns statistics about the metadata collection
+
+**Metadata Sources:**
+- `public/metadata.json` - Wikimedia Commons metadata
+- `pixabay/metadata.json` - Pixabay metadata (optional)
+
+### lib/cloudinary.ts
+
+- **getCloudinaryUrl()**: Generates optimized Cloudinary URLs with transformations
+- **Default config**: Auto quality, WebP format, 800px width limit
+
+**Environment Variables Required:**
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+### types/chinchilla.ts
+
+TypeScript interfaces:
+- `ChinchillaMetadata` - Internal metadata structure
+- `ChinchillaResponse` - API response for `/api/random`
+- `ChinchillaInfoResponse` - API response for `/api/random/info`
+- `MetadataCollection` - Collection of metadata entries
+
+## Frontend
+
+### app/page.tsx
+
+Interactive API documentation page with:
+- Live API endpoint testing
+- Response time measurement
+- Image preview
+- JSON response display
+- Copy curl command functionality
+- Auto-loads random image on page load
+
+## Scripts
+
+### npm run dev
+Starts Next.js development server on port 3000.
+
+### npm run build
+Builds the production-ready application.
+
+### npm run start
+Starts the production server.
+
+### npm run upload
+Uploads WebP images from `images-webp/` to Cloudinary and updates metadata.
+
+### npm run parse-pixabay
+Parses images from Pixabay API and saves metadata.
+
+### npm run process-pixabay
+Processes and uploads Pixabay images to Cloudinary.
+
+## Data Flow
+
+1. **Image Collection**: Images are collected from Wikimedia Commons and Pixabay using parsing scripts
+2. **Conversion**: Images are converted to WebP format for optimization
+3. **Upload**: Images are uploaded to Cloudinary for CDN delivery
+4. **Metadata**: Metadata is stored in JSON files (`public/metadata.json` and `pixabay/metadata.json`)
+5. **API**: API endpoints load metadata, select random entry, and return Cloudinary URLs
+
+## Configuration
+
+### Environment Variables (.env.local)
+
+```env
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
+
+### Next.js Configuration
+
+- App Router architecture
+- TypeScript enabled
+- Tailwind CSS configured
+- Image optimization via Next.js Image component
+
+### Vercel Configuration
+
+- Serverless functions for API routes
+- Automatic deployments from Git
+- Environment variables configured in Vercel dashboard
+
+## Key Features
+
+1. **Dual Source Support**: Images from both Wikimedia Commons and Pixabay
+2. **Image Optimization**: WebP format with Cloudinary CDN
+3. **Metadata Preservation**: Author credits and source links maintained
+4. **Caching**: Metadata is cached in memory for performance
+5. **Error Handling**: Comprehensive error handling with appropriate HTTP status codes
+6. **CORS Support**: Cross-origin requests enabled for API endpoints
+7. **Interactive Documentation**: Built-in API testing interface
+
+## Development Notes
+
+- Metadata is loaded once and cached in memory
+- Only entries with `webpFile` are considered valid
+- Cloudinary URLs take precedence over local paths
+- Pixabay metadata has priority over Wikimedia on key conflicts
+- All API routes use `dynamic = 'force-dynamic'` for fresh responses
+
+## Dependencies
+
+**Production:**
+- `next`: Next.js framework
+- `react` & `react-dom`: React library
+- `cloudinary`: Cloudinary SDK
+- `sharp`: Image processing
+
+**Development:**
+- `typescript`: TypeScript compiler
+- `tailwindcss`: CSS framework
+- `tsx`: TypeScript execution
+- `dotenv`: Environment variable loading

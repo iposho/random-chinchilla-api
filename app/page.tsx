@@ -1,15 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 interface ApiResponse {
   image?: string;
   author?: string;
   mediawikiUrl?: string;
+  pixabayUrl?: string;
   basename?: string;
   webpFile?: string | null;
   cloudinaryUrl?: string;
+  source?: 'wikimedia' | 'pixabay';
   error?: string;
   message?: string;
 }
@@ -51,6 +53,14 @@ export default function Home() {
     alert('Curl command copied to clipboard!');
   };
 
+  // Auto-load on page open
+  useEffect(() => {
+    // Load only on client
+    if (typeof window !== 'undefined') {
+      testEndpoint('/api/random');
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <div className="container mx-auto px-4 py-12 max-w-5xl">
@@ -71,6 +81,78 @@ export default function Home() {
           <p className="text-xl text-gray-600 dark:text-gray-300">
             Random chinchilla images from Wikimedia Commons and Pixabay
           </p>
+        </div>
+
+        {/* Response Display */}
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8 mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
+              Response
+            </h3>
+            {responseTime && (
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                ⚡ {responseTime.toFixed(0)}ms
+              </span>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
+            </div>
+          ) : response ? (
+            <>
+              {/* Display Image if available */}
+              {response.image && (
+                <div className="mb-6 rounded-lg overflow-hidden">
+                  <Image
+                    src={response.image}
+                    alt={response.basename || 'Chinchilla'}
+                    width={800}
+                    height={600}
+                    className="w-full h-auto max-h-96 object-contain bg-gray-100 dark:bg-slate-900"
+                    unoptimized
+                  />
+                </div>
+              )}
+
+              {/* JSON Response */}
+              <pre className="bg-gray-100 dark:bg-slate-900 p-4 rounded overflow-x-auto text-sm">
+                {JSON.stringify(response, null, 2)}
+              </pre>
+
+              {/* Wikimedia/Pixabay Link */}
+              {response.mediawikiUrl && (
+                <div className="mt-4">
+                  <a
+                    href={response.mediawikiUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    View on Wikimedia Commons →
+                  </a>
+                </div>
+              )}
+              {response.pixabayUrl && (
+                <div className="mt-4">
+                  <a
+                    href={response.pixabayUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    View on Pixabay →
+                  </a>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+              <p>No response yet. Click "Test Endpoint" below to load data.</p>
+            </div>
+          )}
         </div>
 
         {/* API Documentation */}
@@ -170,52 +252,6 @@ export default function Home() {
             </button>
           </div>
         </div>
-
-        {/* Response Display */}
-        {response && (
-          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
-                Response
-              </h3>
-              {responseTime && (
-                <span className="text-sm text-gray-500 dark:text-gray-400">
-                  ⚡ {responseTime.toFixed(0)}ms
-                </span>
-              )}
-            </div>
-
-            {/* Display Image if available */}
-            {response.image && (
-              <div className="mb-6 rounded-lg overflow-hidden">
-                <img
-                  src={response.image}
-                  alt={response.basename || 'Chinchilla'}
-                  className="w-full h-auto max-h-96 object-contain bg-gray-100 dark:bg-slate-900"
-                />
-              </div>
-            )}
-
-            {/* JSON Response */}
-            <pre className="bg-gray-100 dark:bg-slate-900 p-4 rounded overflow-x-auto text-sm">
-              {JSON.stringify(response, null, 2)}
-            </pre>
-
-            {/* Wikimedia Link */}
-            {response.mediawikiUrl && (
-              <div className="mt-4">
-                <a
-                  href={response.mediawikiUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  View on Wikimedia Commons →
-                </a>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Footer */}
         <div className="mt-12 text-center text-gray-500 dark:text-gray-400 text-sm">

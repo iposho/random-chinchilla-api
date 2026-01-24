@@ -4,14 +4,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { config as dotenvConfig } from 'dotenv';
 
-// Настройка путей для ES модулей
+// Setup paths for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Загрузка переменных окружения из .env.local
+// Load environment variables from .env.local
 dotenvConfig({ path: path.join(__dirname, '..', '.env.local') });
 
-// Конфигурация Cloudinary из переменных окружения
+// Cloudinary configuration from environment variables
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -59,7 +59,7 @@ async function uploadImage(filePath: string, publicId: string): Promise<string> 
     return result.secure_url;
   } catch (error: any) {
     if (error.http_code === 409) {
-      // Файл уже существует, получаем его URL
+      // File already exists, get its URL
       console.log(`  ⏭️  Already exists, fetching URL...`);
       const url = cloudinary.url(`${CLOUDINARY_FOLDER}/${publicId}`, {
         secure: true,
@@ -74,7 +74,7 @@ async function uploadImage(filePath: string, publicId: string): Promise<string> 
 async function main() {
   console.log('🚀 Starting Cloudinary upload...\n');
 
-  // Проверяем конфигурацию
+  // Check configuration
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
     console.error('❌ Error: Cloudinary credentials not found in environment variables');
     console.error('Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET');
@@ -85,11 +85,11 @@ async function main() {
   console.log(`📁 Images Directory: ${IMAGES_DIR}`);
   console.log(`📝 Metadata File: ${METADATA_FILE}\n`);
 
-  // Загружаем метаданные
+  // Load metadata
   const metadata = await loadMetadata();
   console.log(`📊 Loaded metadata for ${Object.keys(metadata).length} images\n`);
 
-  // Фильтруем только изображения с webpFile
+  // Filter only images with webpFile
   const imagesToUpload = Object.entries(metadata).filter(
     ([_, data]) => data.webpFile !== null && !data.cloudinaryUrl
   );
@@ -108,7 +108,7 @@ async function main() {
     try {
       const filePath = path.join(IMAGES_DIR, chinchilla.webpFile!);
       
-      // Проверяем существование файла
+      // Check file existence
       try {
         await fs.access(filePath);
       } catch {
@@ -117,17 +117,17 @@ async function main() {
         continue;
       }
 
-      // Создаем публичный ID из basename
+      // Create public ID from basename
       const publicId = chinchilla.basename.replace(/[^a-zA-Z0-9_-]/g, '_');
       
-      // Загружаем в Cloudinary
+      // Upload to Cloudinary
       const cloudinaryUrl = await uploadImage(filePath, publicId);
       
-      // Обновляем метаданные
+      // Update metadata
       metadata[key].cloudinaryUrl = cloudinaryUrl;
       uploaded++;
 
-      // Сохраняем метаданные каждые 5 загрузок
+      // Save metadata every 5 uploads
       if (uploaded % 5 === 0) {
         await saveMetadata(metadata);
         console.log(`  💾 Metadata saved (checkpoint)`);
@@ -139,7 +139,7 @@ async function main() {
     }
   }
 
-  // Финальное сохранение метаданных
+  // Final metadata save
   await saveMetadata(metadata);
 
   console.log(`\n${'='.repeat(60)}`);

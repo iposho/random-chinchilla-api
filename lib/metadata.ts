@@ -11,7 +11,7 @@ interface PixabayMetadata {
   pixabayUrl: string;
   webpFile?: string | null;
   cloudinaryUrl?: string;
-  [key: string]: any; // Дополнительные поля
+  [key: string]: unknown; // Additional fields
 }
 
 function loadWikimediaMetadata(): MetadataCollection {
@@ -20,7 +20,7 @@ function loadWikimediaMetadata(): MetadataCollection {
     const fileContent = fs.readFileSync(metadataPath, 'utf-8');
     const data = JSON.parse(fileContent);
     
-    // Добавляем source для всех записей
+    // Add source for all entries
     const normalized: MetadataCollection = {};
     for (const [key, value] of Object.entries(data)) {
       normalized[key] = {
@@ -42,7 +42,7 @@ function loadPixabayMetadata(): MetadataCollection {
     const fileContent = fs.readFileSync(metadataPath, 'utf-8');
     const data: Record<string, PixabayMetadata> = JSON.parse(fileContent);
     
-    // Нормализуем данные Pixabay в формат ChinchillaMetadata
+    // Normalize Pixabay data to ChinchillaMetadata format
     const normalized: MetadataCollection = {};
     for (const [key, value] of Object.entries(data)) {
       normalized[key] = {
@@ -67,11 +67,11 @@ export function loadMetadata(): MetadataCollection {
     return cachedMetadata;
   }
 
-  // Загружаем метаданные из обоих источников
+  // Load metadata from both sources
   const wikimediaMetadata = loadWikimediaMetadata();
   const pixabayMetadata = loadPixabayMetadata();
   
-  // Объединяем метаданные (Pixabay имеет приоритет при конфликтах ключей)
+  // Merge metadata (Pixabay has priority on key conflicts)
   cachedMetadata = {
     ...wikimediaMetadata,
     ...pixabayMetadata,
@@ -87,7 +87,7 @@ export function clearMetadataCache(): void {
 export function getRandomChinchilla(): ChinchillaMetadata | null {
   const metadata = loadMetadata();
   
-  // Фильтруем только записи с webpFile
+  // Filter only entries with webpFile
   const validEntries = Object.entries(metadata).filter(
     ([_, data]) => data.webpFile !== null
   );

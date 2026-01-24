@@ -1,12 +1,12 @@
 export interface ChinchillaMetadata {
   basename: string;
   author: string;
-  mediawikiUrl?: string; // Для Wikimedia Commons
-  pixabayUrl?: string; // Для Pixabay
-  originalFile?: string; // Для Wikimedia Commons
+  mediawikiUrl?: string; // For Wikimedia Commons
+  pixabayUrl?: string; // For Pixabay
+  originalFile?: string; // For Wikimedia Commons
   webpFile: string | null;
   cloudinaryUrl?: string;
-  // Дополнительные поля из Pixabay (опционально)
+  // Additional fields from Pixabay (optional)
   source?: 'wikimedia' | 'pixabay';
 }
 
@@ -15,10 +15,10 @@ export interface MetadataCollection {
 }
 
 export interface ChinchillaResponse {
-  image: string; // data URL или cloudinary URL
+  image: string; // data URL or cloudinary URL
   author: string;
-  mediawikiUrl?: string; // Для Wikimedia Commons
-  pixabayUrl?: string; // Для Pixabay
+  mediawikiUrl?: string; // For Wikimedia Commons
+  pixabayUrl?: string; // For Pixabay
   basename: string;
   source?: 'wikimedia' | 'pixabay';
 }
@@ -26,8 +26,8 @@ export interface ChinchillaResponse {
 export interface ChinchillaInfoResponse {
   basename: string;
   author: string;
-  mediawikiUrl?: string; // Для Wikimedia Commons
-  pixabayUrl?: string; // Для Pixabay
+  mediawikiUrl?: string; // For Wikimedia Commons
+  pixabayUrl?: string; // For Pixabay
   webpFile: string | null;
   cloudinaryUrl?: string;
   source?: 'wikimedia' | 'pixabay';

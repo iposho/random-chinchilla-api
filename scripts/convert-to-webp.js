@@ -1,4 +1,3 @@
-const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
 const sharp = require('sharp');
@@ -9,7 +8,7 @@ const WEBP_DIR = path.join(__dirname, 'images-webp');
 async function convertToWebP() {
     console.log('Starting conversion to WebP...\n');
     
-    // Создаем директорию для WebP файлов
+    // Create directory for WebP files
     try {
         await fsp.mkdir(WEBP_DIR, { recursive: true });
     } catch (error) {
@@ -17,7 +16,7 @@ async function convertToWebP() {
         return;
     }
 
-    // Читаем все файлы из директории images
+    // Read all files from images directory
     const files = await fsp.readdir(IMAGES_DIR);
     const imageFiles = files.filter(file => {
         const ext = path.extname(file).toLowerCase();
@@ -36,14 +35,14 @@ async function convertToWebP() {
         const baseName = path.basename(file, path.extname(file));
         const outputPath = path.join(WEBP_DIR, `${baseName}.webp`);
 
-        // Пропускаем, если WebP уже существует
+        // Skip if WebP already exists
         try {
             await fsp.access(outputPath);
             console.log(`[${i + 1}/${imageFiles.length}] ⏭️  Skipping ${file} (WebP already exists)`);
             skipped++;
             continue;
-        } catch (error) {
-            // Файл не существует, продолжаем
+        } catch {
+            // File doesn't exist, continue
         }
 
         try {

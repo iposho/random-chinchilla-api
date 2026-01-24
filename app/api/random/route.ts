@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getRandomChinchilla } from '@/lib/metadata';
-import { getCloudinaryUrl } from '@/lib/cloudinary';
 import { ChinchillaResponse } from '@/types/chinchilla';
 
 export const dynamic = 'force-dynamic';
@@ -21,12 +20,12 @@ export async function GET() {
 
     let imageUrl: string;
     
-    // Если есть Cloudinary URL, используем его
+    // If Cloudinary URL exists, use it
     if (chinchilla.cloudinaryUrl) {
       imageUrl = chinchilla.cloudinaryUrl;
     } else {
-      // Если Cloudinary еще не настроен, возвращаем путь к локальному файлу
-      // (это работает только в dev режиме)
+      // If Cloudinary is not configured yet, return path to local file
+      // (this works only in dev mode)
       imageUrl = `/images-webp/${chinchilla.webpFile}`;
     }
 

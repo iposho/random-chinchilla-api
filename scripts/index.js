@@ -8,47 +8,47 @@ const https = require('https');
 const http = require('http');
 
 const API_ENDPOINT = 'https://commons.wikimedia.org/w/api.php';
-// Поиск только по категории Category:Domestic_chinchilla (домашние шиншиллы)
+// Search only in Category:Domestic_chinchilla (domestic chinchillas)
 const SDC_SEARCH = 'incategory:Domestic_chinchilla';
 const IMAGE_LIMIT = 100;
 const MAX_WIDTH = 800;
-// Лимиты API Wikimedia Commons:
-// - Анонимные запросы: 500 запросов в час
-// - Это примерно 8.3 запроса в минуту или 1 запрос каждые 7.2 секунды
+// Wikimedia Commons API limits:
+// - Anonymous requests: 500 requests per hour
+// - That's approximately 8.3 requests per minute or 1 request every 7.2 seconds
 const API_RATE_LIMIT_PER_HOUR = 500;
-const API_RATE_LIMIT_SAFE = 450; // Используем 90% лимита для безопасности
-const REQUEST_DELAY_MS = 8000; // 8 секунд между запросами для безопасного использования лимита
-// Фильтр по дате: только файлы, загруженные после этой даты (в формате YYYYMMDDHHMMSS)
-// Например, для файлов с 2020 года: '20200101000000'
-// Для файлов с 2015 года: '20150101000000'
-// null = без ограничения по дате
-const MIN_UPLOAD_DATE = null; // Без ограничения по дате
+const API_RATE_LIMIT_SAFE = 450; // Use 90% of limit for safety
+const REQUEST_DELAY_MS = 8000; // 8 seconds between requests for safe limit usage
+// Date filter: only files uploaded after this date (format YYYYMMDDHHMMSS)
+// For example, for files from 2020: '20200101000000'
+// For files from 2015: '20150101000000'
+// null = no date restriction
+const MIN_UPLOAD_DATE = null; // No date restriction
 const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
-// Система отслеживания лимитов API
+// API rate limit tracking system
 class RateLimiter {
     constructor(maxRequestsPerHour, safeLimit) {
         this.maxRequests = maxRequestsPerHour;
         this.safeLimit = safeLimit;
-        this.requests = []; // Массив временных меток запросов
-        this.hourInMs = 60 * 60 * 1000; // 1 час в миллисекундах
+        this.requests = []; // Array of request timestamps
+        this.hourInMs = 60 * 60 * 1000; // 1 hour in milliseconds
     }
 
-    // Проверяем, можно ли сделать запрос
+    // Check if we can make a request
     canMakeRequest() {
         const now = Date.now();
-        // Удаляем запросы старше часа
+        // Remove requests older than an hour
         this.requests = this.requests.filter(timestamp => now - timestamp < this.hourInMs);
         
         return this.requests.length < this.safeLimit;
     }
 
-    // Регистрируем запрос
+    // Register a request
     recordRequest() {
         this.requests.push(Date.now());
     }
 
-    // Получаем время до следующего доступного слота
+    // Get time until next available slot
     getWaitTime() {
         const now = Date.now();
         this.requests = this.requests.filter(timestamp => now - timestamp < this.hourInMs);
@@ -57,14 +57,14 @@ class RateLimiter {
             return 0;
         }
 
-        // Находим самый старый запрос
+        // Find the oldest request
         const oldestRequest = Math.min(...this.requests);
         const timeUntilOldestExpires = this.hourInMs - (now - oldestRequest);
         
         return Math.max(0, timeUntilOldestExpires);
     }
 
-    // Получаем статистику
+    // Get statistics
     getStats() {
         const now = Date.now();
         this.requests = this.requests.filter(timestamp => now - timestamp < this.hourInMs);
@@ -83,11 +83,11 @@ const rateLimiter = new RateLimiter(API_RATE_LIMIT_PER_HOUR, API_RATE_LIMIT_SAFE
 async function searchFilesBySDC(limit) {
     let files = [];
     let gsrOffset = 0;
-    const gsrLimit = 500; // Максимум результатов за один запрос
+    const gsrLimit = 500; // Maximum results per request
 
     do {
         try {
-            // Проверяем лимиты API перед запросом
+            // Check API limits before request
             const waitTime = rateLimiter.getWaitTime();
             if (waitTime > 0) {
                 console.log(`Rate limit: waiting ${Math.ceil(waitTime / 1000)}s before next request...`);
@@ -98,10 +98,10 @@ async function searchFilesBySDC(limit) {
                 action: 'query',
                 generator: 'search',
                 gsrsearch: SDC_SEARCH,
-                gsrnamespace: '6', // Только файлы (namespace 6)
+                gsrnamespace: '6', // Files only (namespace 6)
                 gsrlimit: gsrLimit.toString(),
                 gsroffset: gsrOffset.toString(),
-                prop: 'info', // Получаем базовую информацию о страницах
+                prop: 'info', // Get basic information about pages
                 format: 'json',
                 origin: '*',
             });
@@ -121,13 +121,13 @@ async function searchFilesBySDC(limit) {
                 break;
             }
 
-            // Преобразуем объект pages в массив
+            // Convert pages object to array
             const pages = Object.values(data.query.pages);
             
             for (const page of pages) {
                 if (files.length >= limit) break;
                 
-                // Проверяем, что это файл (namespace 6)
+                // Check that this is a file (namespace 6)
                 if (page.ns === 6) {
                     files.push({
                         title: page.title,
@@ -136,7 +136,7 @@ async function searchFilesBySDC(limit) {
                 }
             }
 
-            // Проверяем, есть ли еще результаты
+            // Check if there are more results
             if (data.continue && data.continue.gsroffset) {
                 gsrOffset = data.continue.gsroffset;
             } else {

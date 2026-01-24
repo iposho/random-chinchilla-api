@@ -7,64 +7,64 @@ const http = require('http');
 // Pixabay API Configuration
 const PIXABAY_API_KEY = '54350648-8bbef47a7d0ef364c12228734';
 const PIXABAY_API_ENDPOINT = 'https://pixabay.com/api/';
-// Уточненный поиск: домашняя шиншилла, грызун
-// Фильтрация по тегам исключит котов, собак, шубы
+// Refined search: domestic chinchilla, rodent
+// Tag filtering will exclude cats, dogs, fur coats
 const SEARCH_QUERY = 'chinchilla rodent pet domestic';
 const IMAGE_LIMIT = 333;
-const PER_PAGE = 200; // Максимум изображений за один запрос в Pixabay
+const PER_PAGE = 200; // Maximum images per request in Pixabay
 const IMAGES_DIR = path.join(__dirname, '..', 'pixabay');
 
-// Теги для исключения (минимальный список - только критичные)
-// Исключаем только котов и собак - самое критичное
+// Tags to exclude (minimal list - only critical)
+// Exclude only cats and dogs - most critical
 const EXCLUDE_TAGS = [
     'cat', 'cats', 'kitten', 'kittens', 'feline',
     'dog', 'dogs', 'puppy', 'puppies', 'canine'
 ];
 
-// Теги для обязательного включения (должны присутствовать)
+// Tags for required inclusion (must be present)
 const REQUIRED_TAGS = ['chinchilla'];
 
-// Теги, указывающие на животное (опционально - бонус, но не обязательны)
+// Tags indicating an animal (optional - bonus, but not required)
 const ANIMAL_INDICATORS = [
     'rodent', 'pet', 'animal', 'mammal', 'domestic animal',
     'wildlife', 'creature', 'fur', 'cute', 'fluffy', 'small animals'
 ];
 
-// Rate Limiting: 100 запросов в 60 секунд
+// Rate Limiting: 100 requests per 60 seconds
 const API_RATE_LIMIT_PER_MINUTE = 100;
-const API_RATE_LIMIT_SAFE = 90; // Используем 90% лимита для безопасности
-const REQUEST_DELAY_MS = 700; // ~700ms между запросами = ~85 запросов/минуту (безопасно)
+const API_RATE_LIMIT_SAFE = 90; // Use 90% of limit for safety
+const REQUEST_DELAY_MS = 700; // ~700ms between requests = ~85 requests/minute (safe)
 
-// User Agent для запросов
+// User Agent for requests
 const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 /**
- * Rate Limiter для Pixabay API
- * Лимит: 100 запросов в 60 секунд
+ * Rate Limiter for Pixabay API
+ * Limit: 100 requests per 60 seconds
  */
 class RateLimiter {
     constructor(maxRequestsPerMinute, safeLimit) {
         this.maxRequests = maxRequestsPerMinute;
         this.safeLimit = safeLimit;
-        this.requests = []; // Массив временных меток запросов
-        this.minuteInMs = 60 * 1000; // 1 минута в миллисекундах
+        this.requests = []; // Array of request timestamps
+        this.minuteInMs = 60 * 1000; // 1 minute in milliseconds
     }
 
-    // Проверяем, можно ли сделать запрос
+    // Check if we can make a request
     canMakeRequest() {
         const now = Date.now();
-        // Удаляем запросы старше минуты
+        // Remove requests older than a minute
         this.requests = this.requests.filter(timestamp => now - timestamp < this.minuteInMs);
         
         return this.requests.length < this.safeLimit;
     }
 
-    // Регистрируем запрос
+    // Register a request
     recordRequest() {
         this.requests.push(Date.now());
     }
 
-    // Получаем время до следующего доступного слота
+    // Get time until next available slot
     getWaitTime() {
         const now = Date.now();
         this.requests = this.requests.filter(timestamp => now - timestamp < this.minuteInMs);
@@ -73,14 +73,14 @@ class RateLimiter {
             return 0;
         }
 
-        // Находим самый старый запрос
+        // Find the oldest request
         const oldestRequest = Math.min(...this.requests);
         const timeUntilOldestExpires = this.minuteInMs - (now - oldestRequest);
         
         return Math.max(0, timeUntilOldestExpires);
     }
 
-    // Получаем статистику
+    // Get statistics
     getStats() {
         const now = Date.now();
         this.requests = this.requests.filter(timestamp => now - timestamp < this.minuteInMs);
@@ -157,57 +157,57 @@ function sanitizeFilename(filename) {
 }
 
 /**
- * Фильтрует изображения по тегам
- * Минимальная фильтрация - только критичные проверки
- * Пропускает все изображения с тегом "chinchilla", кроме котов и собак
+ * Filters images by tags
+ * Minimal filtering - only critical checks
+ * Passes all images with "chinchilla" tag, except cats and dogs
  */
 function filterImage(image) {
     if (!image.tags) {
-        return false; // Нет тегов - пропускаем
+        return false; // No tags - skip
     }
 
     const tagsLower = image.tags.toLowerCase();
     
-    // 1. Обязательно должен быть тег "chinchilla"
+    // 1. Must have "chinchilla" tag
     const hasRequiredTag = REQUIRED_TAGS.some(tag => 
         tagsLower.includes(tag.toLowerCase())
     );
     
     if (!hasRequiredTag) {
-        return false; // Нет обязательного тега "chinchilla"
+        return false; // No required "chinchilla" tag
     }
 
-    // 2. Проверяем исключающие теги (только коты и собаки)
+    // 2. Check excluded tags (only cats and dogs)
     const hasExcludedTag = EXCLUDE_TAGS.some(tag => 
         tagsLower.includes(tag.toLowerCase())
     );
     
     if (hasExcludedTag) {
-        return false; // Есть тег кота или собаки
+        return false; // Has cat or dog tag
     }
 
-    // 3. Дополнительная проверка: если в URL есть "castle" и нет признаков животного - исключаем
+    // 3. Additional check: if URL has "castle" and no animal indicators - exclude
     const pageUrl = (image.pageURL || '').toLowerCase();
     if (pageUrl.includes('castle') && pageUrl.includes('chinchilla')) {
-        // Проверяем, есть ли признаки животного в тегах
+        // Check if there are animal indicators in tags
         const hasAnimalIndicator = ANIMAL_INDICATORS.some(indicator => 
             tagsLower.includes(indicator.toLowerCase())
         );
         
-        // Если нет признаков животного, но есть "castle" в URL - вероятно, это место
+        // If no animal indicators but "castle" in URL - probably a place
         if (!hasAnimalIndicator) {
-            return false; // Вероятно, географическое название
+            return false; // Probably a geographical name
         }
     }
 
-    return true; // Изображение прошло фильтры
+    return true; // Image passed filters
 }
 
 /**
- * Получает изображения с Pixabay API с учетом rate limiting
+ * Fetches images from Pixabay API with rate limiting
  */
 async function fetchImagesFromPixabay(page = 1, perPage = PER_PAGE) {
-    // Проверяем rate limit перед запросом
+    // Check rate limit before request
     const waitTime = rateLimiter.getWaitTime();
     if (waitTime > 0) {
         console.log(`  ⏳ Rate limit: waiting ${Math.ceil(waitTime / 1000)}s before request...`);
@@ -221,7 +221,7 @@ async function fetchImagesFromPixabay(page = 1, perPage = PER_PAGE) {
         per_page: perPage.toString(),
         page: page.toString(),
         safesearch: 'true',
-        order: 'popular' // Сначала популярные изображения
+        order: 'popular' // Popular images first
     });
 
     const url = `${PIXABAY_API_ENDPOINT}?${params.toString()}`;
@@ -236,7 +236,7 @@ async function fetchImagesFromPixabay(page = 1, perPage = PER_PAGE) {
                 'User-Agent': USER_AGENT
             }
         }, (res) => {
-            // Читаем заголовки для информации о rate limit
+            // Read headers for rate limit information
             const rateLimitRemaining = res.headers['x-ratelimit-remaining'];
             const rateLimitReset = res.headers['x-ratelimit-reset'];
             
@@ -247,7 +247,7 @@ async function fetchImagesFromPixabay(page = 1, perPage = PER_PAGE) {
                 console.log(`  🔄 Rate limit resets at: ${new Date(parseInt(rateLimitReset) * 1000).toLocaleTimeString()}`);
             }
 
-            // Проверяем статус ответа
+            // Check response status
             if (res.statusCode === 429) {
                 reject(new Error('Rate limit exceeded. Please wait before making more requests.'));
                 return;
@@ -270,7 +270,7 @@ async function fetchImagesFromPixabay(page = 1, perPage = PER_PAGE) {
                     if (json.error) {
                         reject(new Error(`Pixabay API error: ${json.error}`));
                     } else {
-                        // Регистрируем успешный запрос
+                        // Register successful request
                         rateLimiter.recordRequest();
                         resolve(json);
                     }
@@ -297,7 +297,7 @@ async function main() {
     console.log(`  - Safe limit: ${API_RATE_LIMIT_SAFE} requests per 60 seconds (90%)`);
     console.log(`  - Delay between requests: ${REQUEST_DELAY_MS}ms\n`);
 
-    // Создаем директорию для изображений
+    // Create directory for images
     try {
         await fsp.mkdir(IMAGES_DIR, { recursive: true });
         console.log(`✅ Created directory: ${IMAGES_DIR}\n`);
@@ -306,7 +306,7 @@ async function main() {
         return;
     }
 
-    // Загружаем список существующих файлов
+    // Load list of existing files
     let existingFiles = new Set();
     try {
         const files = await fsp.readdir(IMAGES_DIR);
@@ -330,7 +330,7 @@ async function main() {
     console.log(`  ❌ Excluded: ${EXCLUDE_TAGS.join(', ')}`);
     console.log(`  📝 Note: All images with "chinchilla" tag will pass (except cats/dogs)\n`);
 
-    // Получаем изображения постранично
+    // Fetch images page by page
     while (totalFetched < IMAGE_LIMIT) {
         try {
             const remaining = IMAGE_LIMIT - totalFetched;
@@ -345,7 +345,7 @@ async function main() {
 
             console.log(`  ✅ Received ${response.hits.length} images (Total available: ${response.totalHits || 0})`);
             
-            // Фильтруем изображения
+            // Filter images
             const filteredHits = response.hits.filter(image => {
                 const passed = filterImage(image);
                 if (!passed) {
@@ -359,19 +359,19 @@ async function main() {
             allImages = allImages.concat(filteredHits);
             totalFetched += filteredHits.length;
 
-            // Если получили меньше чем запрашивали, значит больше нет
+            // If we got less than requested, there are no more
             if (response.hits.length < perPage) {
                 break;
             }
 
-            // Задержка между запросами для соблюдения rate limit
+            // Delay between requests to respect rate limit
             if (totalFetched < IMAGE_LIMIT) {
                 const waitTime = rateLimiter.getWaitTime();
                 if (waitTime > 0) {
                     console.log(`  ⏳ Waiting ${Math.ceil(waitTime / 1000)}s (rate limit)...`);
                     await new Promise(resolve => setTimeout(resolve, waitTime));
                 } else {
-                    // Минимальная задержка для вежливости
+                    // Minimum delay for politeness
                     await new Promise(resolve => setTimeout(resolve, REQUEST_DELAY_MS));
                 }
             }
@@ -380,8 +380,8 @@ async function main() {
         } catch (error) {
             if (error.message.includes('Rate limit')) {
                 console.error(`❌ Rate limit exceeded! Waiting 60 seconds...`);
-                await new Promise(resolve => setTimeout(resolve, 60000)); // Ждем минуту
-                // Продолжаем с той же страницы
+                await new Promise(resolve => setTimeout(resolve, 60000)); // Wait a minute
+                // Continue with the same page
                 continue;
             }
             console.error(`❌ Error fetching page ${page}:`, error.message);
@@ -400,7 +400,7 @@ async function main() {
         return;
     }
 
-    // Скачиваем изображения
+    // Download images
     console.log('📥 Starting download...\n');
     const startTime = Date.now();
 
@@ -419,17 +419,17 @@ async function main() {
             continue;
         }
 
-        // Определяем расширение файла
+        // Determine file extension
         const urlPath = new URL(imageUrl).pathname;
         const extension = path.extname(urlPath) || '.jpg';
         
-        // Создаем имя файла
+        // Create filename
         const author = image.user || 'Unknown';
         const basename = image.tags ? image.tags.split(',')[0].trim() : `chinchilla_${imageId}`;
         const filename = sanitizeFilename(`Pixabay_${basename}_by_${author}_${imageId}${extension}`);
         const filePath = path.join(IMAGES_DIR, filename);
 
-        // Проверяем, существует ли файл
+        // Check if file exists
         if (existingFiles.has(filename)) {
             console.log(`[${i + 1}/${allImages.length}] ⏭️  Skipping ${filename} (already exists)`);
             skippedCount++;
@@ -442,7 +442,7 @@ async function main() {
             skippedCount++;
             continue;
         } catch (error) {
-            // Файл не существует, продолжаем скачивание
+            // File doesn't exist, continue downloading
         }
 
         try {
@@ -464,7 +464,7 @@ async function main() {
             downloadedCount++;
             existingFiles.add(filename);
 
-            // Небольшая задержка между скачиваниями
+            // Small delay between downloads
             if (i < allImages.length - 1) {
                 await new Promise(resolve => setTimeout(resolve, 500));
             }
@@ -488,7 +488,7 @@ async function main() {
     console.log(`❌ Errors: ${errorCount} images`);
     console.log(`${'='.repeat(60)}\n`);
 
-    // Сохраняем метаданные в JSON файл
+    // Save metadata to JSON file
     const metadata = {};
     for (const image of allImages) {
         const imageId = image.id;

@@ -5,14 +5,14 @@ import { fileURLToPath } from 'url';
 import { config as dotenvConfig } from 'dotenv';
 import sharp from 'sharp';
 
-// Настройка путей для ES модулей
+// Setup paths for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Загрузка переменных окружения из .env.local
+// Load environment variables from .env.local
 dotenvConfig({ path: path.join(__dirname, '..', '.env.local') });
 
-// Конфигурация Cloudinary из переменных окружения
+// Cloudinary configuration from environment variables
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -90,7 +90,7 @@ async function uploadImage(filePath: string, publicId: string): Promise<string> 
     return result.secure_url;
   } catch (error: any) {
     if (error.http_code === 409) {
-      // Файл уже существует, получаем его URL
+      // File already exists, get its URL
       console.log(`  ⏭️  Already exists, fetching URL...`);
       const url = cloudinary.url(`${CLOUDINARY_FOLDER}/${publicId}`, {
         secure: true,
@@ -105,7 +105,7 @@ async function uploadImage(filePath: string, publicId: string): Promise<string> 
 async function main() {
   console.log('🚀 Starting Pixabay processing (WebP conversion + Cloudinary upload)...\n');
 
-  // Проверяем конфигурацию
+  // Check configuration
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
     console.error('❌ Error: Cloudinary credentials not found in environment variables');
     console.error('Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET');
@@ -117,7 +117,7 @@ async function main() {
   console.log(`📁 WebP Directory: ${PIXABAY_WEBP_DIR}`);
   console.log(`📝 Metadata File: ${METADATA_FILE}\n`);
 
-  // Создаем директорию для WebP файлов
+  // Create directory for WebP files
   try {
     await fs.mkdir(PIXABAY_WEBP_DIR, { recursive: true });
     console.log(`✅ Created WebP directory: ${PIXABAY_WEBP_DIR}\n`);
@@ -126,11 +126,11 @@ async function main() {
     return;
   }
 
-  // Загружаем метаданные
+  // Load metadata
   const metadata = await loadMetadata();
   console.log(`📊 Loaded metadata for ${Object.keys(metadata).length} images\n`);
 
-  // Получаем список файлов изображений из директории pixabay
+  // Get list of image files from pixabay directory
   const files = await fs.readdir(PIXABAY_DIR);
   const imageFiles = files.filter(file => {
     const ext = path.extname(file).toLowerCase();
@@ -144,7 +144,7 @@ async function main() {
   let skipped = 0;
   let errors = 0;
 
-  // Шаг 1: Конвертация в WebP
+  // Step 1: Convert to WebP
   console.log('📦 Step 1: Converting images to WebP...\n');
   
   for (let i = 0; i < imageFiles.length; i++) {
@@ -153,14 +153,14 @@ async function main() {
     const baseName = path.basename(file, path.extname(file));
     const outputPath = path.join(PIXABAY_WEBP_DIR, `${baseName}.webp`);
 
-    // Проверяем, существует ли уже WebP файл
+    // Check if WebP file already exists
     try {
       await fs.access(outputPath);
       console.log(`[${i + 1}/${imageFiles.length}] ⏭️  Skipping ${file} (WebP already exists)`);
       skipped++;
       continue;
     } catch (error) {
-      // Файл не существует, продолжаем
+      // File doesn't exist, continue
     }
 
     try {
@@ -168,7 +168,7 @@ async function main() {
       await convertToWebP(inputPath, outputPath);
       console.log(`  ✅ Converted to ${baseName}.webp`);
       
-      // Обновляем метаданные с webpFile
+      // Update metadata with webpFile
       if (metadata[file]) {
         metadata[file].webpFile = `${baseName}.webp`;
       }
@@ -188,29 +188,29 @@ async function main() {
   console.log(`❌ Errors: ${errors} images`);
   console.log(`${'='.repeat(60)}\n`);
 
-  // Сохраняем метаданные после конвертации
+  // Save metadata after conversion
   await saveMetadata(metadata);
 
-  // Шаг 2: Загрузка в Cloudinary
+  // Step 2: Upload to Cloudinary
   console.log('☁️  Step 2: Uploading to Cloudinary...\n');
 
-  // Фильтруем только изображения с webpFile и без cloudinaryUrl
+  // Filter only images with webpFile and without cloudinaryUrl
   const imagesToUpload: Array<[string, PixabayMetadata]> = [];
   
   for (const [filename, data] of Object.entries(metadata)) {
-    // Проверяем, что файл существует в метаданных и есть webpFile
+    // Check that file exists in metadata and has webpFile
     if (!data.webpFile) continue;
     
-    // Проверяем, что еще не загружено в Cloudinary
+    // Check that not yet uploaded to Cloudinary
     if (data.cloudinaryUrl) continue;
     
-    // Проверяем, что WebP файл существует
+    // Check that WebP file exists
     const webpPath = path.join(PIXABAY_WEBP_DIR, data.webpFile);
     try {
       await fs.access(webpPath);
       imagesToUpload.push([filename, data]);
     } catch {
-      // Файл не существует, пропускаем
+      // File doesn't exist, skip
     }
   }
 
@@ -228,7 +228,7 @@ async function main() {
     try {
       const filePath = path.join(PIXABAY_WEBP_DIR, pixabayData.webpFile!);
       
-      // Проверяем существование файла
+      // Check file existence
       try {
         await fs.access(filePath);
       } catch {
@@ -237,17 +237,17 @@ async function main() {
         continue;
       }
 
-      // Создаем публичный ID из basename и id
+      // Create public ID from basename and id
       const publicId = `pixabay_${pixabayData.basename}_${pixabayData.id}`.replace(/[^a-zA-Z0-9_-]/g, '_');
       
-      // Загружаем в Cloudinary
+      // Upload to Cloudinary
       const cloudinaryUrl = await uploadImage(filePath, publicId);
       
-      // Обновляем метаданные
+      // Update metadata
       metadata[filename].cloudinaryUrl = cloudinaryUrl;
       uploaded++;
 
-      // Сохраняем метаданные каждые 5 загрузок
+      // Save metadata every 5 uploads
       if (uploaded % 5 === 0) {
         await saveMetadata(metadata);
         console.log(`  💾 Metadata saved (checkpoint)`);
@@ -259,7 +259,7 @@ async function main() {
     }
   }
 
-  // Финальное сохранение метаданных
+  // Final metadata save
   await saveMetadata(metadata);
 
   console.log(`\n${'='.repeat(60)}`);
