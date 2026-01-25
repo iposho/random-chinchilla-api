@@ -14,6 +14,25 @@ export const metadata: Metadata = {
     initialScale: 1,
     maximumScale: 5,
   },
+  openGraph: {
+    title: "Random Chinchilla API",
+    description: "Random chinchilla images from Wikimedia Commons and Pixabay",
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Random Chinchilla API',
+      },
+    ],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Random Chinchilla API",
+    description: "Random chinchilla images from Wikimedia Commons and Pixabay",
+    images: ['/og-image.png'],
+  },
 };
 
 export default function RootLayout({

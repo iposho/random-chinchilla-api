@@ -99,22 +99,31 @@ export default function Home() {
 
           {loading ? (
             <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
+              <div className="mb-4 sm:mb-6">
+                <div className="rounded-lg overflow-hidden mb-3 sm:mb-4 bg-gray-100 dark:bg-slate-900 min-h-[256px] sm:min-h-[320px] md:min-h-[384px] flex items-center justify-center">
+                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                </div>
+              </div>
+              <p className="text-gray-600 dark:text-gray-400">Loading...</p>
             </div>
           ) : response ? (
             <>
               {/* Display Image if available */}
               {response.image && (
                 <div className="mb-4 sm:mb-6">
-                  <div className="rounded-lg overflow-hidden mb-3 sm:mb-4">
+                  <div className="rounded-lg overflow-hidden mb-3 sm:mb-4 bg-gray-100 dark:bg-slate-900 min-h-[256px] sm:min-h-[320px] md:min-h-[384px] flex items-center justify-center">
                     <Image
                       src={response.image}
                       alt={response.basename || 'Chinchilla'}
                       width={800}
                       height={600}
-                      className="w-full h-auto max-h-64 sm:max-h-80 md:max-h-96 object-contain bg-gray-100 dark:bg-slate-900"
+                      className="w-full h-auto max-h-64 sm:max-h-80 md:max-h-96 object-contain"
                       unoptimized
+                      onLoad={(e) => {
+                        // Ensure smooth loading
+                        e.currentTarget.style.opacity = '1';
+                      }}
+                      style={{ opacity: 0, transition: 'opacity 0.3s' }}
                     />
                   </div>
                   <div className="text-center">

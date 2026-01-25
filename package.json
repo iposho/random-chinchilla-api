@@ -31,6 +31,7 @@
     "process-pixabay": "tsx scripts/process-pixabay.ts"
   },
   "dependencies": {
+    "@vercel/og": "^0.8.6",
     "cloudinary": "^2.5.1",
     "next": "^15.1.4",
     "react": "^19.0.0",
